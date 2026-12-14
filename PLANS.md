@@ -92,6 +92,24 @@ missing community resource, and invalid native config.
 | CI | green runs `49363440139` (1m4s) and `49365036622`; steps: install, typecheck, lint, unit, build, Chromium, e2e, artifact |
 | CodeQL results | analysis on `b480ff2` completed with 0 results |
 
+
+## Household deployment (2026-12-14)
+
+| Item | Value |
+| --- | --- |
+| Instance | household Home Assistant `2026.12.2`, Chrome `157`, dashboard `ha-touch-dev` view `touch` (panel) |
+| Artifact | commit `d62ad8a`, bundle SHA-256 `af77232b2892e8e9bde627a071b563739efd30dd7b7d5d5b727150aeb8568140`, `/config/www/ha-touch.js`; local = on-disk = HTTP digest |
+| Preflight | full backup `pre-ha-touch` created before any write |
+| Community card | Button Card `v7.1.1` installed via the built-in Marketplace; resource registered by the installer |
+| Shell resource | `/local/ha-touch.js` registered as a JavaScript module via Settings → Dashboards → Resources |
+| Helper | `input_boolean.ha_touch_demo` created via the Helpers UI |
+| Verification | helpers functions present; all five cards; bidirectional state; unchanged node identity; modal open/inert/Escape/focus restore; Details ↔ Overview with URL unchanged; 390px single column with 44px targets; no console errors |
+| Rollback path | delete dashboard → remove resource → remove `/config/www/ha-touch.js` → delete helper; restore `pre-ha-touch` only if config is broken |
+
+Access note: the SSH add-on was required for the file copy; the resource, helper,
+dashboard, and Marketplace steps ran through the authenticated browser session, with no
+API token used.
+
 ## Handoff
 
 | Item | Status | Evidence |
