@@ -7,3 +7,8 @@ test-results/
 playwright-report/
 blob-report/
 coverage/
+
+# Local agent skills and their lockfile are tooling, never committed
+.agents/
+.claude/skills/
+skills-lock.json
