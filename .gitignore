@@ -8,10 +8,7 @@ playwright-report/
 blob-report/
 coverage/
 
-# skills:start
-/.agents/skills/home-assistant-best-practices
-/.claude/skills/home-assistant-best-practices
-# skills:end
-
-# skills lock is local tooling state
+# Local agent skills and their lockfile are tooling, never committed
+.agents/
+.claude/skills/
 skills-lock.json
