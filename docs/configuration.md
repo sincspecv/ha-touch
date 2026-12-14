@@ -92,6 +92,28 @@ modal.card: Expected a card object with a nonblank type.
 - Colour is carried by state inside cards, not by the shell: amber for active, cool
   blue for idle, green for presence. Those are the embedded cards' own styles.
 
+### Native-card theme
+
+The shell palette does not restyle embedded cards. For the native cards inside the
+same view, ship `examples/ha_touch_theme.yaml`:
+
+1. Save it as `<config>/themes/ha_touch.yaml`.
+2. Load the folder in `configuration.yaml` (standalone files in `themes/` are not
+   discovered without this):
+
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+
+3. Developer tools → Actions → `frontend.reload_themes`.
+4. Add `theme: ha_touch` to the dashboard **view** that holds the HA Touch card.
+   A view-level theme leaves every other dashboard untouched.
+
+The theme declares `modes.dark`, so Home Assistant treats it as a dark theme and
+light-mode defaults do not leak into native cards. `theme` is a Lovelace view key,
+not a HA Touch shell key; shell `appearance` stays independent.
+
 Override the shell palette from a Home Assistant theme or card-mod-style variable set:
 
 ```yaml

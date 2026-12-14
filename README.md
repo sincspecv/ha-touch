@@ -144,6 +144,7 @@ does not assert end-to-end Marketplace installation.
 - `docs/configuration.md` — the exact configuration contract.
 - `docs/install-household.md` — gated household-server runbook: preflight, digest,
   resource, panel view, verification, targeted rollback.
+- `examples/ha_touch_theme.yaml` — view-scoped warm-dark HA theme for native cards.
 - `docs/compatibility.md` — reviewed sources, test matrix, limitations.
 - `docs/roadmap.md` — Phase 0/1 gates and later family goals.
 - `docs/adr/` — accepted architecture decisions.
