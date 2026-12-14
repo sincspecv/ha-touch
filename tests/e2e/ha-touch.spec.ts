@@ -29,11 +29,13 @@ function tile(name: string, extra: Record<string, unknown> = {}): Record<string,
 function shellWith(
   cards: unknown[],
   modal?: Record<string, unknown>,
+  extra: Record<string, unknown> = {},
 ): Record<string, unknown> {
   const config: Record<string, unknown> = {
     type: 'custom:ha-touch',
     title: 'HA Touch',
     pages: [{ id: 'overview', title: 'Overview', cards }],
+    ...extra,
   };
   if (modal !== undefined) {
     config['modal'] = modal;
@@ -123,8 +125,7 @@ test.describe('rendering and live state', () => {
     await mount(page);
 
     const host = shell(page);
-    await expect(host.getByRole('heading', { level: 1 })).toHaveText('HA Touch');
-    await expect(host.locator('section[data-page-id="overview"] h2')).toHaveText('Overview');
+    await expect(host.getByRole('heading', { level: 1 })).toHaveText('Overview');
     await expect(host.locator('nav')).toHaveAttribute('aria-label', 'HA Touch pages');
     await expect(page.getByRole('button', { name: 'Overview' })).toHaveAttribute(
       'aria-pressed',
@@ -231,7 +232,7 @@ test.describe('configuration lifecycle', () => {
       ok: false,
       error: 'HA Touch: pages: At least one page is required.',
     });
-    await expect(host.getByRole('heading', { level: 2 })).toHaveText('Overview');
+    await expect(host.getByRole('heading', { level: 1 })).toHaveText('Overview');
     await expect(cardNamed(host, 'hui-tile-card', 'Demo tile')).toBeVisible();
     expect(await isSameCard(page, 'demo', 'hui-tile-card', 'Demo tile')).toBe(true);
     expect(await subscriptions(page)).toBe(5);
@@ -250,7 +251,7 @@ test.describe('navigation', () => {
     await page.getByRole('button', { name: 'Details' }).click();
 
     await expect(host.locator('section[data-page-id="details"]')).toHaveCount(1);
-    await expect(host.locator('section[data-page-id="details"] h2')).toHaveText('Details');
+    await expect(host.locator('section[data-page-id="details"] h1')).toHaveText('Details');
     await expect(host.locator('hui-tile-card')).toHaveCount(1);
     await expect(
       cardNamed(host, 'hui-tile-card', 'Details tile').locator('[data-mock="state"]'),
@@ -346,7 +347,7 @@ test.describe('layout and input', () => {
         return { width: rect.width, height: rect.height };
       }),
     );
-    expect(buttons.length).toBe(3);
+    expect(buttons.length).toBe(2);
     for (const button of buttons) {
       expect(button.height).toBeGreaterThanOrEqual(44);
       expect(button.width).toBeGreaterThanOrEqual(44);
@@ -745,5 +746,100 @@ test.describe('deadlines', () => {
     ).toHaveText(
       'pages[0].cards[0]: Could not load tile: Home Assistant card helpers did not respond.',
     );
+  });
+});
+
+test.describe('shell presentation', () => {
+  const shellRoot = (page: Page) => page.locator('ha-touch').locator('.shell');
+
+  test('auto navigation follows the shell width and modes can be forced', async ({ page }) => {
+    await open(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mount(page);
+    const shell = shellRoot(page);
+    await expect(shell).toHaveAttribute('data-nav', 'rail');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(shell).toHaveAttribute('data-nav', 'tabs');
+
+    await page.evaluate((config) => window.__haTouch?.configure(config), {
+      type: 'custom:ha-touch',
+      navigation: 'tabs',
+      pages: [{ id: 'overview', title: 'Overview', cards: [{ type: 'tile', entity: ENTITY, name: 'One' }] }],
+    });
+    await expect(shell).toHaveAttribute('data-nav', 'tabs');
+
+    await page.evaluate((config) => window.__haTouch?.configure(config), {
+      type: 'custom:ha-touch',
+      navigation: 'rail',
+      pages: [{ id: 'overview', title: 'Overview', cards: [{ type: 'tile', entity: ENTITY, name: 'One' }] }],
+    });
+    await expect(shell).toHaveAttribute('data-nav', 'rail');
+    const navWidth = await shell.locator('nav').evaluate((element) => element.getBoundingClientRect().width);
+    expect(navWidth).toBeLessThan(120);
+  });
+
+  test('appearance modes set the palette and auto follows the color scheme', async ({ page }) => {
+    await open(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await mount(page);
+    const shell = shellRoot(page);
+    await expect(shell).toHaveAttribute('class', /appearance-dark/);
+    const dark = await shell.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(dark).toBe('rgb(23, 20, 17)');
+
+    await page.evaluate((config) => window.__haTouch?.configure(config), {
+      type: 'custom:ha-touch',
+      appearance: 'light',
+      pages: [{ id: 'overview', title: 'Overview', cards: [{ type: 'tile', entity: ENTITY, name: 'One' }] }],
+    });
+    await expect(shell).toHaveAttribute('class', /appearance-light/);
+    const light = await shell.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(light).toBe('rgb(245, 241, 232)');
+
+    await page.evaluate((config) => window.__haTouch?.configure(config), {
+      type: 'custom:ha-touch',
+      appearance: 'auto',
+      pages: [{ id: 'overview', title: 'Overview', cards: [{ type: 'tile', entity: ENTITY, name: 'One' }] }],
+    });
+    expect(await shell.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+      'rgb(23, 20, 17)',
+    );
+    await page.emulateMedia({ colorScheme: 'light' });
+    expect(await shell.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+      'rgb(245, 241, 232)',
+    );
+  });
+
+  test('spans control the wide grid and collapse on narrow widths', async ({ page }) => {
+    await open(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mount(page, {
+      type: 'custom:ha-touch',
+      pages: [
+        {
+          id: 'overview',
+          title: 'Overview',
+          spans: [8, 4],
+          cards: [
+            { type: 'tile', entity: ENTITY, name: 'Wide' },
+            { type: 'tile', entity: ENTITY, name: 'Narrow' },
+          ],
+        },
+      ],
+    });
+
+    const widths = async () =>
+      page.locator('ha-touch').locator('ha-touch-card-slot').evaluateAll((elements) =>
+        elements.map((element) => element.getBoundingClientRect().width),
+      );
+
+    const wide = await widths();
+    expect(wide[0]).toBeGreaterThan((wide[1] ?? 0) * 1.5);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const narrow = await widths();
+    expect(Math.abs((narrow[0] ?? 0) - (narrow[1] ?? 0))).toBeLessThan(1);
   });
 });

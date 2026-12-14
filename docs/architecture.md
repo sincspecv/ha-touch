@@ -78,6 +78,12 @@ page ids. Active page index is local state; the active page id is exposed as
 `hass` is a property-only update. It flows to visible page slots and, while open, the
 modal slot.
 
+The shell header shows the active page title as the single `h1`; the shell `title` is
+the brand (rail monogram), not a second heading. Navigation is resolved from the card's
+own width: a rail at 960px and wider, tabs below, unless `navigation` forces one.
+`appearance` selects a palette (`dark` default, `light`, or `auto` following the system
+scheme) through CSS custom properties, so cards stay opaque and keep their own styles.
+
 The modal is one persistent native `<dialog>` in the shadow root. Only opening it
 mounts a slot; closing it unmounts the slot and returns focus to the connected
 trigger. Escape and the inert background are the browser's native behavior; queued
