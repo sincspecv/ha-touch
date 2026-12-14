@@ -7,3 +7,11 @@ test-results/
 playwright-report/
 blob-report/
 coverage/
+
+# skills:start
+/.agents/skills/home-assistant-best-practices
+/.claude/skills/home-assistant-best-practices
+# skills:end
+
+# skills lock is local tooling state
+skills-lock.json
