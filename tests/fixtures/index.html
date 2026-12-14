@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HA Touch fixture</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+      }
+
+      #app {
+        padding: 8px;
+      }
+
+      #boot-note {
+        padding: 8px;
+        color: #b00020;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="boot-note">
+      Loading the fixture. Run <code>pnpm build</code> before serving so
+      <code>dist/ha-touch.js</code> exists.
+    </div>
+    <script type="module" src="/dist/ha-touch.js"></script>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

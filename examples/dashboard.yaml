@@ -1,0 +1,58 @@
+title: HA Touch
+views:
+  - title: HA Touch
+    path: touch
+    type: panel
+    cards:
+      - type: custom:ha-touch
+        title: HA Touch
+        pages:
+          - id: overview
+            title: Overview
+            cards:
+              - type: tile
+                entity: input_boolean.ha_touch_demo
+                name: Demo tile
+                tap_action:
+                  action: toggle
+              - type: custom:button-card
+                entity: input_boolean.ha_touch_demo
+                name: Community button
+                show_state: true
+                tap_action:
+                  action: toggle
+              - type: horizontal-stack
+                cards:
+                  - type: tile
+                    entity: input_boolean.ha_touch_demo
+                    name: Horizontal tile
+                    tap_action:
+                      action: toggle
+                  - type: vertical-stack
+                    cards:
+                      - type: tile
+                        entity: input_boolean.ha_touch_demo
+                        name: Vertical tile one
+                        tap_action:
+                          action: toggle
+                      - type: tile
+                        entity: input_boolean.ha_touch_demo
+                        name: Vertical tile two
+                        tap_action:
+                          action: toggle
+          - id: details
+            title: Details
+            cards:
+              - type: tile
+                entity: input_boolean.ha_touch_demo
+                name: Details tile
+                tap_action:
+                  action: toggle
+        modal:
+          title: Demo controls
+          card:
+            type: tile
+            entity: input_boolean.ha_touch_demo
+            name: Modal tile
+            tap_action:
+              action: toggle

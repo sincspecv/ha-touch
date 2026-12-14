@@ -1,0 +1,19 @@
+frontend:
+input_boolean:
+  ha_touch_demo:
+    name: HA Touch Demo
+    initial: false
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /local/ha-touch.js
+      type: module
+    - url: /local/button-card.js
+      type: module
+  dashboards:
+    ha-touch-demo:
+      mode: yaml
+      title: HA Touch Demo
+      icon: mdi:gesture-tap
+      show_in_sidebar: true
+      filename: dashboard.yaml
