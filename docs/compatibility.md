@@ -60,7 +60,7 @@ Covered behavior:
 What the mock cannot prove: Home Assistant's real factory, real community resources,
 real theme styles, real browser extensions or hardware.
 
-## 3. Observed runtime (disposable local only)
+## 3. Observed runtime
 
 - Home Assistant Core `2026.12.1` as reported by the running frontend.
 - Chromium `159.0.8154.6` (Playwright bundled), isolated fresh contexts.
@@ -94,6 +94,45 @@ Observed:
   (The mocked fixture models the Tile message as `Specify an entity`; real Home
   Assistant owns the displayed error text, so wording can differ.)
 - No console errors during the main run; no horizontal overflow at 390px.
+
+### Household instance (2026-12-14)
+
+The first live install ran on the household Home Assistant instance, not a disposable
+container:
+
+- Home Assistant `2026.12.2` (one patch above the disposable `2026.12.1`).
+- Chrome `157` on macOS, real wall dashboard page, headed session.
+- Bundle from commit `d62ad8a`, SHA-256
+  `af77232b2892e8e9bde627a071b563739efd30dd7b7d5d5b727150aeb8568140`, uploaded to
+  `/config/www/ha-touch.js`; local, on-disk, and HTTP-served digests matched.
+- Button Card `v7.1.1` installed through the built-in Marketplace, which registered
+  `/local/community/button-card/button-card.js?v=…-v7.1.1` itself; no hand-copied
+  community file.
+- `/local/ha-touch.js` registered as a JavaScript module through Settings →
+  Dashboards → Resources; dashboard `ha-touch-dev`, view `touch`, type `panel`.
+- Disposable `input_boolean.ha_touch_demo` helper created through the Helpers UI.
+- Full backup `pre-ha-touch` taken before the install.
+
+Read-only checks and interaction results:
+
+| Check | Result |
+| --- | --- |
+| `loadCardHelpers` / `createCardElement` are functions | both `function` |
+| All five sample cards render, both stack levels | pass |
+| Demo tile → On updates Button Card and nested tiles | pass |
+| Community button → Off updates native tiles | pass |
+| Direct node identity unchanged across updates | pass (`sameNode` true) |
+| Modal in top layer, focus on Close, background inert | pass |
+| Modal tile toggles; Overview cards update behind it | pass |
+| Escape closes, content unmounts, focus returns to trigger | pass |
+| Details → Overview with URL unchanged and old nodes detached | pass |
+| 390px: one column, no horizontal overflow, 44px targets | pass |
+| Page console errors | none |
+
+This is one observed combination. It does not convert the review pin into a supported
+version range, and it does not cover other community cards, browsers, or touch
+hardware. Screenshots and the deploy record are under ignored `test-results/` and in
+`PLANS.md`.
 
 ## Runtime matrix
 
