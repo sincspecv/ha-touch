@@ -72,6 +72,12 @@ describe('example dashboard', () => {
 
     expect(config.type).toBe('custom:ha-touch');
     expect(config.title).toBe('HA Touch');
+    expect(config.navigation).toBe('auto');
+    expect(config.appearance).toBe('dark');
+    expect(config.pages[0]?.icon).toBe('grid');
+    expect(config.pages[0]?.spans).toEqual([7, 5, 12]);
+    expect(config.pages[1]?.icon).toBe('list');
+    expect(config.pages[1]?.spans).toBeUndefined();
     expect(config.pages.map((entry) => entry.id)).toEqual(['overview', 'details']);
     expect(config.pages.map((entry) => entry.title)).toEqual(['Overview', 'Details']);
     expect(config.pages[0]?.cards).toHaveLength(3);
@@ -263,5 +269,66 @@ describe('card configuration', () => {
     expect(() => parseCardConfig(value)).toThrow(
       'Expected a card object with a nonblank type.',
     );
+  });
+});
+
+describe('shell presentation options', () => {
+  const card = { type: 'tile' };
+
+  it('accepts every navigation and appearance mode', () => {
+    for (const navigation of ['auto', 'rail', 'tabs']) {
+      expect(parseConfig({ ...exampleShell(), navigation }).navigation).toBe(navigation);
+    }
+    for (const appearance of ['auto', 'light', 'dark']) {
+      expect(parseConfig({ ...exampleShell(), appearance }).appearance).toBe(appearance);
+    }
+  });
+
+  it('defaults presentation options to undefined', () => {
+    const shell = exampleShell();
+    delete shell['navigation'];
+    delete shell['appearance'];
+    const config = parseConfig(shell);
+    expect(config.navigation).toBeUndefined();
+    expect(config.appearance).toBeUndefined();
+  });
+
+  it('rejects unknown navigation and appearance values', () => {
+    expect(() => parseConfig({ ...exampleShell(), navigation: 'sidebar' })).toThrow(
+      /^HA Touch: navigation: /,
+    );
+    expect(() => parseConfig({ ...exampleShell(), appearance: 'sepia' })).toThrow(
+      /^HA Touch: appearance: /,
+    );
+  });
+
+  it('validates per-card spans', () => {
+    expect(() =>
+      parseConfig({ ...exampleShell(), pages: [{ id: 'home', title: 'Home', spans: [6], cards: [card, card] }] }),
+    ).toThrow(/^HA Touch: pages\[0\]\.spans: Spans must have one entry per card\.$/);
+
+    expect(() =>
+      parseConfig({ ...exampleShell(), pages: [{ id: 'home', title: 'Home', spans: [0], cards: [card] }] }),
+    ).toThrow(/^HA Touch: pages\[0\]\.spans\[0\]: /);
+
+    expect(() =>
+      parseConfig({ ...exampleShell(), pages: [{ id: 'home', title: 'Home', spans: [6.5], cards: [card] }] }),
+    ).toThrow(/^HA Touch: pages\[0\]\.spans\[0\]: /);
+
+    expect(() =>
+      parseConfig({ ...exampleShell(), pages: [{ id: 'home', title: 'Home', spans: [13], cards: [card] }] }),
+    ).toThrow(/^HA Touch: pages\[0\]\.spans\[0\]: /);
+  });
+
+  it('accepts a page icon and rejects unknown icons', () => {
+    const config = parseConfig({
+      ...exampleShell(),
+      pages: [{ id: 'home', title: 'Home', icon: 'camera', cards: [card] }],
+    });
+    expect(config.pages[0]?.icon).toBe('camera');
+
+    expect(() =>
+      parseConfig({ ...exampleShell(), pages: [{ id: 'home', title: 'Home', icon: 'rocket', cards: [card] }] }),
+    ).toThrow(/^HA Touch: pages\[0\]\.icon: Icon must be one of:/);
   });
 });

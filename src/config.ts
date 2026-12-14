@@ -6,9 +6,24 @@ export interface CardConfig {
   [key: string]: unknown;
 }
 
+export type NavigationMode = 'auto' | 'rail' | 'tabs';
+export type AppearanceMode = 'auto' | 'light' | 'dark';
+export type PageIcon =
+  | 'home'
+  | 'media'
+  | 'camera'
+  | 'climate'
+  | 'light'
+  | 'list'
+  | 'calendar'
+  | 'grid';
+
 export interface HaTouchPage {
   id: string;
   title: string;
+  icon?: PageIcon;
+  /** Wide-layout column spans (1-12), one per card. */
+  spans?: number[];
   cards: unknown[];
 }
 
@@ -20,6 +35,8 @@ export interface HaTouchModal {
 export interface HaTouchConfig {
   type: 'custom:ha-touch';
   title?: string;
+  navigation?: NavigationMode;
+  appearance?: AppearanceMode;
   pages: HaTouchPage[];
   modal?: HaTouchModal;
 }
@@ -46,17 +63,46 @@ const titleSchema = z.string({
   error: 'Title must not be blank.',
 });
 
-const pageSchema = z.strictObject({
-  id: z
-    .string({ error: 'Page id must be a string.' })
-    .regex(PAGE_ID, {
-      error: 'Page id must be lowercase letters and digits separated by single hyphens.',
-    }),
-  title: titleSchema,
-  cards: z
-    .array(z.unknown(), { error: 'Cards must be an array.' })
-    .min(1, { error: 'At least one card is required.' }),
-});
+const ICONS = [
+  'home',
+  'media',
+  'camera',
+  'climate',
+  'light',
+  'list',
+  'calendar',
+  'grid',
+] as const;
+
+const pageSchema = z
+  .strictObject({
+    id: z
+      .string({ error: 'Page id must be a string.' })
+      .regex(PAGE_ID, {
+        error: 'Page id must be lowercase letters and digits separated by single hyphens.',
+      }),
+    title: titleSchema,
+    icon: z.enum(ICONS, {
+      error: `Icon must be one of: ${ICONS.join(', ')}.`,
+    }).optional(),
+    spans: z
+      .array(z.number().int().min(1).max(12), {
+        error: 'Spans must be integers between 1 and 12.',
+      })
+      .optional(),
+    cards: z
+      .array(z.unknown(), { error: 'Cards must be an array.' })
+      .min(1, { error: 'At least one card is required.' }),
+  })
+  .superRefine((page, ctx) => {
+    if (page.spans !== undefined && page.spans.length !== page.cards.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['spans'],
+        message: 'Spans must have one entry per card.',
+      });
+    }
+  });
 
 const pagesSchema = z
   .array(pageSchema, { error: 'Pages must be an array.' })
@@ -89,6 +135,12 @@ const shellSchema = z.strictObject({
     error: 'type must be "custom:ha-touch".',
   }),
   title: titleSchema.optional(),
+  navigation: z.enum(['auto', 'rail', 'tabs'], {
+    error: 'Navigation must be one of: auto, rail, tabs.',
+  }).optional(),
+  appearance: z.enum(['auto', 'light', 'dark'], {
+    error: 'Appearance must be one of: auto, light, dark.',
+  }).optional(),
   pages: pagesSchema,
   modal: modalSchema.optional(),
   ...HA_CARD_METADATA,
@@ -147,12 +199,32 @@ export function parseConfig(input: unknown): HaTouchConfig {
     throw new Error(`HA Touch: ${details.join('; ')}`);
   }
   const parsed = result.data;
+  const pages: HaTouchPage[] = parsed.pages.map((page) => {
+    const entry: HaTouchPage = {
+      id: page.id,
+      title: page.title,
+      cards: page.cards,
+    };
+    if (page.icon !== undefined) {
+      entry.icon = page.icon;
+    }
+    if (page.spans !== undefined) {
+      entry.spans = page.spans;
+    }
+    return entry;
+  });
   const config: HaTouchConfig = {
     type: parsed.type,
-    pages: parsed.pages,
+    pages,
   };
   if (parsed.title !== undefined) {
     config.title = parsed.title;
+  }
+  if (parsed.navigation !== undefined) {
+    config.navigation = parsed.navigation;
+  }
+  if (parsed.appearance !== undefined) {
+    config.appearance = parsed.appearance;
   }
   if (parsed.modal !== undefined) {
     config.modal = { title: parsed.modal.title, card: parsed.modal.card };

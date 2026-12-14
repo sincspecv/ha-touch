@@ -6,9 +6,13 @@ views:
     cards:
       - type: custom:ha-touch
         title: HA Touch
+        navigation: auto
+        appearance: dark
         pages:
           - id: overview
             title: Overview
+            icon: grid
+            spans: [7, 5, 12]
             cards:
               - type: tile
                 entity: input_boolean.ha_touch_demo
@@ -42,6 +46,7 @@ views:
                           action: toggle
           - id: details
             title: Details
+            icon: list
             cards:
               - type: tile
                 entity: input_boolean.ha_touch_demo

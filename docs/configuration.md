@@ -7,10 +7,14 @@ HA Touch is configured as one Lovelace card of type `custom:ha-touch`. See
 
 ```yaml
 type: custom:ha-touch
-title: HA Touch            # optional; defaults to the label "HA Touch"
+title: HA Touch            # optional brand label; defaults to "HA Touch"
+navigation: auto           # optional: auto | rail | tabs (default auto)
+appearance: dark           # optional: dark | light | auto (default dark)
 pages:                     # required, at least one page
   - id: overview           # required, lowercase letters/digits with single hyphens
-    title: Overview        # required, nonblank
+    title: Overview        # required, nonblank; rendered as the page heading
+    icon: grid             # optional: home, media, camera, climate, light, list, calendar, grid
+    spans: [7, 5, 12]      # optional: one 1-12 column span per card, wide layouts only
     cards:                 # required, at least one entry
       - type: tile
         entity: input_boolean.ha_touch_demo
@@ -29,6 +33,10 @@ Rules:
 - Page `id` must match `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` and be unique. Duplicates are
   reported at the later index.
 - Page, modal, and shell titles (when present) must not be blank.
+- `navigation` is `auto` (default), `rail`, or `tabs`.
+- `appearance` is `dark` (default), `light`, or `auto`.
+- Page `icon` must be one of the listed names; without it the page shows a monogram.
+- Page `spans` must contain one integer from 1 to 12 per card. Wide layouts only.
 - Every page needs at least one card entry.
 - Unknown shell keys are rejected, except the opaque Home Assistant metadata
   `index`, `view_index`, `view_layout`, `layout_options`, `grid_options`,
@@ -65,6 +73,39 @@ pages[0].cards[1]: Expected a card object with a nonblank type.
 modal.card: Expected a card object with a nonblank type.
 ```
 
+## Navigation
+
+- `auto` (default): a left icon rail when the card is at least 960px wide, and a
+  horizontal tab row below that. Resolved from the card's own width, not the viewport,
+  so it follows the panel column and responds to resizes.
+- `rail`: always the left rail. `tabs`: always the horizontal row.
+- Rail mode shows a brand monogram, one icon or monogram per page, and the page label.
+  Tabs show the same controls inline. Buttons keep `aria-pressed` in both modes.
+- The brand is the shell `title` initials; the active page title is the page `h1`.
+  The page section carries `data-page-id` and is labelled by that heading.
+
+## Appearance
+
+- `dark` (default): warm charcoal ground, warm off-white text, amber accent.
+- `light`: warm cream ground, ink text, the same amber accent.
+- `auto`: follows `prefers-color-scheme`; the shell updates when the scheme changes.
+- Colour is carried by state inside cards, not by the shell: amber for active, cool
+  blue for idle, green for presence. Those are the embedded cards' own styles.
+
+Override the shell palette from a Home Assistant theme or card-mod-style variable set:
+
+```yaml
+--ha-touch-bg
+--ha-touch-card
+--ha-touch-ink
+--ha-touch-muted
+--ha-touch-line
+--ha-touch-accent
+--ha-touch-accent-ink
+--ha-touch-active-bg
+--ha-touch-active-ink
+```
+
 ## What HA Touch does not configure
 
 There is no editor, picker metadata, API client, or entity subscription. Cards keep
@@ -76,7 +117,8 @@ Home Assistant card metadata, not something HA Touch applies to embedded cards.
 
 ## Layout
 
-The shell lays page cards out in a CSS grid: one column under a 48rem shell width,
-two `minmax(0, 1fr)` columns from 48rem, and the last odd slot spanning both columns
-on wide layouts. Nested stacks keep Home Assistant's own layout untouched. HA Touch
-does not use fixed viewport heights or alter Home Assistant chrome.
+Below 48rem the page grid is one column. From 48rem it is a 12-column grid and each
+slot uses its `spans` value; without `spans`, slots take 6 columns and a lone last
+slot takes all 12. Spans are ignored on narrow layouts, where every slot is full
+width. Nested stacks keep Home Assistant's own layout untouched. HA Touch does not
+use fixed viewport heights or alter Home Assistant chrome.
