@@ -3,6 +3,7 @@ views:
   - title: HA Touch
     path: touch
     type: panel
+    theme: ha_touch
     cards:
       - type: custom:ha-touch
         title: HA Touch
