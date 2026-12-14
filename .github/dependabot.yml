@@ -8,6 +8,10 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     versioning-strategy: increase
+    ignore:
+      # Types track the CI runtime (Node 24), not the newest published major.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       npm-minor:
         patterns: ['*']
