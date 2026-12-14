@@ -205,6 +205,7 @@ export class HaTouch extends LitElement {
     .grid {
       display: grid;
       grid-template-columns: 1fr;
+      align-items: start;
       gap: 14px;
     }
 
