@@ -83,7 +83,9 @@ actual `dist/ha-touch.js` bundle. No Home Assistant URL, token, or config is nee
    dashboard, or point a YAML-mode dashboard at that file.
 
 The sample only references `input_boolean.ha_touch_demo`; no household entities or
-private URLs. Nothing here authorizes applying these steps to a household server.
+private URLs. These are the general steps; the gated, verifiable procedure for the real
+instance — preflight, digest check, resource registration, panel view, checks, rollout
+rollback — is `docs/install-household.md`, and executing it needs explicit go-ahead.
 
 ## Disposable local Home Assistant check
 
@@ -140,6 +142,8 @@ does not assert end-to-end Marketplace installation.
 
 - `docs/architecture.md` — panel, opaque card boundary, state and lifecycle flow.
 - `docs/configuration.md` — the exact configuration contract.
+- `docs/install-household.md` — gated household-server runbook: preflight, digest,
+  resource, panel view, verification, targeted rollback.
 - `docs/compatibility.md` — reviewed sources, test matrix, limitations.
 - `docs/roadmap.md` — Phase 0/1 gates and later family goals.
 - `docs/adr/` — accepted architecture decisions.
