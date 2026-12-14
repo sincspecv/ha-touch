@@ -80,7 +80,8 @@ missing community resource, and invalid native config.
 | Control | Evidence |
 | --- | --- |
 | Visibility | public: https://github.com/sincspecv/ha-touch |
-| Ruleset `main: pull request and checks` (id 29509727) | requires a pull request, 1 approval, resolved review threads, and the `verify` check on an up-to-date branch; repository admins bypass |
+| Ruleset `main: pull request and review` (id 29509727) | requires a pull request, 1 approval, and resolved review threads; repository admins bypass review requirements only |
+| Ruleset `main: require verify` (id 29510051) | `verify` must pass on an up-to-date branch; no bypass actors, so CI cannot be overridden |
 | Ruleset `main: block deletion and force-push` (id 29509728) | `deletion` + `non_fast_forward`, no bypass actors |
 | Ruleset `release tags: immutable` (id 29509731) | `deletion` + `update` for `refs/tags/v*`; admins bypass |
 | Secret scanning + push protection | enabled for the public repository |
@@ -88,7 +89,8 @@ missing community resource, and invalid native config.
 | CodeQL | `.github/workflows/codeql.yml` (`security-and-quality`, push/PR/weekly) |
 | Private vulnerability reporting | enabled; `SECURITY.md` documents scope |
 | Actions token | default `read`, pull-request creation/approval disabled; workflows declare `contents: read` |
-| CI | first remote run `49363440139` green (1m4s): install, typecheck, lint, unit, build, Chromium, e2e, artifact |
+| CI | green runs `49363440139` (1m4s) and `49365036622`; steps: install, typecheck, lint, unit, build, Chromium, e2e, artifact |
+| CodeQL results | analysis on `b480ff2` completed with 0 results |
 
 ## Handoff
 
