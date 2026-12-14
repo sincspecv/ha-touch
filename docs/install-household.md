@@ -8,15 +8,15 @@ Scope: one dedicated dashboard, one resource, one bundle file. No `configuration
 edits, no `.storage` edits, no API tokens, no kiosk mode, no change to existing
 dashboards.
 
-## 0. Preflight (read-only)
+## 0. Preflight (no configuration changes)
 
 1. **Record the version.** Settings → About. Write down the Home Assistant and
    frontend versions. Only `2026.12.1` has been verified end to end so far; UI labels
    below assume a 2026.x frontend.
-2. **Create a backup.** Settings → System → Backups → Create backup → Full. Wait for
-   it to finish and confirm it appears in the list. A restore is destructive: it
-   reverts everything since the archive and restarts Home Assistant, so targeted
-   rollback (step 7) is preferred.
+2. **Create a backup.** Settings → System → Backups → Create backup → Full. This writes
+   a backup archive, not configuration. Wait for it to finish and confirm it appears in
+   the list. A restore is destructive: it reverts everything since the archive and
+   restarts Home Assistant, so targeted rollback (step 7) is preferred.
 3. **Confirm file access** to `<config>` (SSH, Samba, or the File editor app) and that
    `<config>/www` exists or can be created.
 4. **Confirm the community card.** Settings → Dashboards → Resources. Button Card must
@@ -112,7 +112,7 @@ storage dashboard is already editable).
 Storage-mode dashboards are written through Home Assistant's own API; never edit
 `.storage/` files or hand-write this dashboard into YAML.
 
-## 6. Verify (read-only)
+## 6. Verify (disposable-helper write test)
 
 | Check | Expected |
 | --- | --- |
@@ -129,10 +129,15 @@ Storage-mode dashboards are written through Home Assistant's own API; never edit
 | Narrow width | At a phone-width window, one column, no horizontal scrollbar, 44px targets |
 | Console | No errors; the two helper checks from step 3 pass |
 
-Optional error-isolation spot check: duplicate the card into a second dashboard, change
-one nested card's `entity` to a nonexistent id, save, and confirm Home Assistant's own
-error card appears while the other cards keep working. Delete that copy afterwards; do
-not leave a broken config on the house dashboard.
+Every write in this section is a tap on the disposable helper. Nothing here changes
+configuration, resources, or files; the view, dashboard, and bundle stay as saved in
+steps 3–5.
+
+Error-path probing is deliberately not part of this run. A nonexistent entity in a valid
+card renders as `unavailable`, not as an error card; Home Assistant's `Configuration
+error` card appears only for an invalid card config, such as a Tile with no `entity`
+key. Those paths are covered against the disposable instance (see
+`docs/compatibility.md`). Do not save broken cards on the household dashboard.
 
 ## 7. Targeted rollback
 
