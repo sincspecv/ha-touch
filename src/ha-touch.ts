@@ -114,7 +114,7 @@ export class HaTouch extends LitElement {
       gap: 10px;
       padding: 12px 16px;
       border-bottom: 1px solid var(--ht-line);
-      overflow-x: auto;
+      overflow: hidden;
     }
 
     .brand {
@@ -133,9 +133,29 @@ export class HaTouch extends LitElement {
 
     .nav-items {
       display: flex;
+      flex: 1 1 auto;
+      min-width: 0;
       gap: 4px;
       padding: 4px;
       border: 1px solid var(--ht-line);
+      border-radius: var(--ht-radius);
+      background: var(--ht-card);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-items::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-items .nav-button {
+      flex: none;
+    }
+
+    .nav-button.nav-action {
+      flex: none;
+      min-height: 54px;
+      border-color: var(--ht-line);
       border-radius: var(--ht-radius);
       background: var(--ht-card);
     }
@@ -171,10 +191,13 @@ export class HaTouch extends LitElement {
     }
 
     .nav-button:focus-visible,
-    .modal-button:focus-visible,
     .modal-close:focus-visible {
       outline: 2px solid var(--ht-accent);
       outline-offset: 2px;
+    }
+
+    .nav-action .nav-icon {
+      color: var(--ht-accent);
     }
 
     .nav-icon {
@@ -212,25 +235,6 @@ export class HaTouch extends LitElement {
       line-height: 1.05;
       font-weight: 700;
       letter-spacing: -0.03em;
-    }
-
-    .modal-button {
-      margin-left: auto;
-      min-height: 44px;
-      min-width: 44px;
-      padding: 0 18px;
-      border: 1px solid var(--ht-line);
-      border-radius: var(--ht-radius);
-      background: var(--ht-card);
-      color: var(--ht-ink);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 150ms ease;
-    }
-
-    .modal-button:hover {
-      background: var(--ht-active-bg);
     }
 
     .grid {
@@ -294,11 +298,13 @@ export class HaTouch extends LitElement {
     }
 
     .shell[data-nav='rail'] .nav-items {
+      flex: none;
       flex-direction: column;
       gap: 6px;
       padding: 0;
       border: 0;
       background: transparent;
+      overflow: visible;
     }
 
     .shell[data-nav='rail'] .nav-button {
@@ -317,6 +323,30 @@ export class HaTouch extends LitElement {
       font-size: 11px;
       line-height: 1.1;
       text-align: center;
+    }
+
+    .shell[data-nav='rail'] .nav-action {
+      width: 64px;
+      height: auto;
+      min-height: 60px;
+      border-color: transparent;
+      border-radius: var(--ht-radius);
+      background: transparent;
+    }
+
+    .shell[data-nav='rail'] .nav-action .nav-label {
+      font-size: 10px;
+      line-height: 1.05;
+    }
+
+    @container (max-width: 34rem) {
+      .shell[data-nav='tabs'] .nav-label {
+        white-space: nowrap;
+      }
+
+      .shell[data-nav='tabs'] .nav-action .nav-label {
+        display: none;
+      }
     }
 
     dialog {
@@ -462,7 +492,7 @@ export class HaTouch extends LitElement {
           data-nav=${this.navMode}
         >
           <div class="layout">
-            <nav class="nav" aria-label="HA Touch pages">
+            <nav class="nav" aria-label="HA Touch navigation">
               <div class="brand" aria-hidden="true">${initials(title)}</div>
               <div class="nav-items">
                 ${config.pages.map(
@@ -481,6 +511,23 @@ export class HaTouch extends LitElement {
                   `,
                 )}
               </div>
+              ${modal
+                ? html`
+                    <button
+                      type="button"
+                      class="nav-button nav-action"
+                      aria-haspopup="dialog"
+                      aria-label=${modal.title}
+                      title=${modal.title}
+                      @click=${this.openModal}
+                    >
+                      <span class="nav-icon" aria-hidden="true"
+                        >${modalIcon()}</span
+                      >
+                      <span class="nav-label">${modal.title}</span>
+                    </button>
+                  `
+                : nothing}
             </nav>
 
             <section
@@ -490,17 +537,6 @@ export class HaTouch extends LitElement {
             >
               <header class="page-header">
                 <h1 id="ha-touch-page-title">${page.title}</h1>
-                ${modal
-                  ? html`
-                      <button
-                        type="button"
-                        class="modal-button"
-                        @click=${this.openModal}
-                      >
-                        Open ${modal.title}
-                      </button>
-                    `
-                  : nothing}
               </header>
               <div class="grid">
                 ${keyed(
@@ -662,6 +698,24 @@ function spanFor(page: HaTouchPage, index: number): number {
   }
   const lastOdd = page.cards.length % 2 === 1 && index === page.cards.length - 1;
   return lastOdd ? 12 : 6;
+}
+
+function modalIcon(): TemplateResult {
+  return html`<svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h11M19 18h1" />
+    <circle cx="13" cy="6" r="2" />
+    <circle cx="9" cy="12" r="2" />
+    <circle cx="17" cy="18" r="2" />
+  </svg>`;
 }
 
 function iconSvg(icon: NonNullable<HaTouchPage['icon']>): TemplateResult {

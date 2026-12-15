@@ -126,7 +126,7 @@ test.describe('rendering and live state', () => {
 
     const host = shell(page);
     await expect(host.getByRole('heading', { level: 1 })).toHaveText('Overview');
-    await expect(host.locator('nav')).toHaveAttribute('aria-label', 'HA Touch pages');
+    await expect(host.locator('nav')).toHaveAttribute('aria-label', 'HA Touch navigation');
     await expect(page.getByRole('button', { name: 'Overview' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -294,7 +294,7 @@ test.describe('modal', () => {
     await expect(host.locator('dialog ha-touch-card-slot')).toHaveCount(0);
     await expect(dialog).not.toHaveJSProperty('open', true);
 
-    await page.getByRole('button', { name: 'Open Demo controls' }).click();
+    await page.getByRole('button', { name: 'Demo controls', exact: true }).click();
 
     await expect(dialog).toHaveJSProperty('open', true);
     await expect(host.locator('dialog h2')).toHaveText('Demo controls');
@@ -313,16 +313,16 @@ test.describe('modal', () => {
     await host.locator('button.modal-close').click();
     await expect(dialog).not.toHaveJSProperty('open', true);
     await expect(host.locator('dialog ha-touch-card-slot')).toHaveCount(0);
-    expect(await focusedPath(page)).toContain('button.modal-button');
+    expect(await focusedPath(page)).toContain('button.nav-button.nav-action');
 
-    await page.getByRole('button', { name: 'Open Demo controls' }).click();
+    await page.getByRole('button', { name: 'Demo controls', exact: true }).click();
     await expect(dialog).toHaveJSProperty('open', true);
     await expect(host.locator('dialog ha-touch-card-slot')).toHaveCount(1);
 
     await page.keyboard.press('Escape');
     await expect(dialog).not.toHaveJSProperty('open', true);
     await expect(host.locator('dialog ha-touch-card-slot')).toHaveCount(0);
-    expect(await focusedPath(page)).toContain('button.modal-button');
+    expect(await focusedPath(page)).toContain('button.nav-button.nav-action');
     expect(await subscriptions(page)).toBe(5);
   });
 });
@@ -347,11 +347,18 @@ test.describe('layout and input', () => {
         return { width: rect.width, height: rect.height };
       }),
     );
-    expect(buttons.length).toBe(2);
+    expect(buttons.length).toBe(3);
     for (const button of buttons) {
       expect(button.height).toBeGreaterThanOrEqual(44);
       expect(button.width).toBeGreaterThanOrEqual(44);
     }
+
+    const navAction = shell(page).locator('button.nav-action');
+    await expect(navAction).toBeVisible();
+    await expect(shell(page).locator('.nav-items button.nav-action')).toHaveCount(0);
+    const actionBox = await navAction.boundingBox();
+    expect(actionBox).not.toBeNull();
+    expect(actionBox!.x + actionBox!.width).toBeLessThanOrEqual(390);
 
     const narrow = await page.evaluate(() => {
       const root = document.querySelector('ha-touch')?.shadowRoot;
@@ -380,7 +387,7 @@ test.describe('layout and input', () => {
     }).toBe(true);
     await page.screenshot({ path: 'test-results/screenshots/wide.png', fullPage: true });
 
-    await page.getByRole('button', { name: 'Open Demo controls' }).click();
+    await page.getByRole('button', { name: 'Demo controls', exact: true }).click();
     await expect(shell(page).locator('dialog')).toHaveJSProperty('open', true);
     await page.screenshot({ path: 'test-results/screenshots/modal.png' });
   });
@@ -399,11 +406,12 @@ test.describe('layout and input', () => {
 
     await page.getByRole('button', { name: 'Overview' }).focus();
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Open Demo controls' }).focus();
+    await page.getByRole('button', { name: 'Demo controls', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(shell(page).locator('dialog')).toHaveJSProperty('open', true);
     await page.keyboard.press('Escape');
     await expect(shell(page).locator('dialog')).not.toHaveJSProperty('open', true);
+    expect(await focusedPath(page)).toContain('button.nav-button.nav-action');
   });
 });
 
@@ -419,11 +427,12 @@ test.describe('touch input', () => {
     await page.getByRole('button', { name: 'Overview' }).tap();
     await expect(shell(page).locator('section[data-page-id="overview"]')).toHaveCount(1);
 
-    await page.getByRole('button', { name: 'Open Demo controls' }).tap();
+    await page.getByRole('button', { name: 'Demo controls', exact: true }).tap();
     await expect(shell(page).locator('dialog')).toHaveJSProperty('open', true);
     await expect(shell(page).locator('dialog ha-touch-card-slot')).toHaveCount(1);
     await shell(page).locator('button.modal-close').tap();
     await expect(shell(page).locator('dialog ha-touch-card-slot')).toHaveCount(0);
+    expect(await focusedPath(page)).toContain('button.nav-button.nav-action');
   });
 });
 

@@ -80,7 +80,12 @@ modal.card: Expected a card object with a nonblank type.
   so it follows the panel column and responds to resizes.
 - `rail`: always the left rail. `tabs`: always the horizontal row.
 - Rail mode shows a brand monogram, one icon or monogram per page, and the page label.
-  Tabs show the same controls inline. Buttons keep `aria-pressed` in both modes.
+  Tabs show the same controls inline. Page buttons keep `aria-pressed` in both modes.
+- When `modal` is configured, its action appears as a trailing nav control (sliders
+  icon, labelled with `modal.title`) and opens the dialog; it is not a page and has no
+  `aria-pressed` state. In tabs mode it stays visible outside the horizontally scrolling
+  page-tab group and collapses to its icon on narrow widths while keeping its
+  accessible name.
 - The brand is the shell `title` initials; the active page title is the page `h1`.
   The page section carries `data-page-id` and is labelled by that heading.
 
