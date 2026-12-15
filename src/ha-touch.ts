@@ -43,6 +43,9 @@ export class HaTouch extends LitElement {
       --ht-accent-ink: var(--ha-touch-accent-ink, #171411);
       --ht-active-bg: var(--ha-touch-active-bg, #2f2a22);
       --ht-active-ink: var(--ha-touch-active-ink, #f5efe4);
+      --ht-radius-sm: 12px;
+      --ht-radius: 16px;
+      --ht-radius-lg: 20px;
 
       display: flex;
       flex-direction: column;
@@ -109,18 +112,32 @@ export class HaTouch extends LitElement {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 14px 20px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--ht-line);
       overflow-x: auto;
     }
 
     .brand {
-      display: none;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--ht-radius);
+      background: var(--ht-accent);
+      color: var(--ht-accent-ink);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
     }
 
     .nav-items {
       display: flex;
-      gap: 8px;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--ht-line);
+      border-radius: var(--ht-radius);
+      background: var(--ht-card);
     }
 
     .nav-button {
@@ -131,17 +148,26 @@ export class HaTouch extends LitElement {
       min-width: 44px;
       padding: 0 14px;
       border: 1px solid transparent;
-      border-radius: 14px;
+      border-radius: calc(var(--ht-radius) - 4px);
       background: transparent;
       color: var(--ht-muted);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
+      transition:
+        background-color 150ms ease,
+        color 150ms ease;
     }
 
-    .nav-button[aria-pressed='true'] {
-      background: var(--ht-active-bg);
-      color: var(--ht-active-ink);
+    .nav-button:hover {
+      background: color-mix(in srgb, var(--ht-accent) 14%, transparent);
+      color: var(--ht-ink);
+    }
+
+    .nav-button[aria-pressed='true'],
+    .nav-button[aria-pressed='true']:hover {
+      background: var(--ht-accent);
+      color: var(--ht-accent-ink);
     }
 
     .nav-button:focus-visible,
@@ -169,9 +195,9 @@ export class HaTouch extends LitElement {
       grid-area: content;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       min-width: 0;
-      padding: 22px 24px 26px;
+      padding: 20px 24px 24px;
     }
 
     .page-header {
@@ -182,10 +208,10 @@ export class HaTouch extends LitElement {
 
     h1 {
       margin: 0;
-      font-size: clamp(26px, 3vw, 34px);
-      line-height: 1.1;
+      font-size: clamp(28px, 3.2vw, 38px);
+      line-height: 1.05;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
 
     .modal-button {
@@ -194,22 +220,34 @@ export class HaTouch extends LitElement {
       min-width: 44px;
       padding: 0 18px;
       border: 1px solid var(--ht-line);
-      border-radius: 14px;
+      border-radius: var(--ht-radius);
       background: var(--ht-card);
       color: var(--ht-ink);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .modal-button:hover {
+      background: var(--ht-active-bg);
     }
 
     .grid {
       display: grid;
       grid-template-columns: 1fr;
       align-items: start;
-      gap: 14px;
+      gap: 12px;
     }
 
     .slot {
+      /* HA panel views zero the card radius on the host; restate the surface
+         scale here so opaque native cards inherit one consistent radius. */
+      --ha-card-border-radius: var(--ht-radius-lg);
+      --ha-card-border-width: 1px;
+      --ha-card-border-color: var(--ht-line);
+      --ha-card-features-border-radius: var(--ht-radius-sm);
+      --ha-tile-icon-border-radius: var(--ht-radius-sm);
       min-width: 0;
       grid-column: 1 / -1;
     }
@@ -226,15 +264,15 @@ export class HaTouch extends LitElement {
 
     .shell[data-nav='rail'] .layout {
       grid-template-areas: 'nav content';
-      grid-template-columns: 92px minmax(0, 1fr);
+      grid-template-columns: 88px minmax(0, 1fr);
       grid-template-rows: 1fr;
     }
 
     .shell[data-nav='rail'] .nav {
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 20px 0;
+      gap: 8px;
+      padding: 16px 0;
       border-right: 1px solid var(--ht-line);
       border-bottom: 0;
       overflow-x: visible;
@@ -247,8 +285,8 @@ export class HaTouch extends LitElement {
       flex: none;
       width: 44px;
       height: 44px;
-      margin-bottom: 14px;
-      border-radius: 14px;
+      margin-bottom: 12px;
+      border-radius: var(--ht-radius);
       background: var(--ht-accent);
       color: var(--ht-accent-ink);
       font-size: 14px;
@@ -257,18 +295,21 @@ export class HaTouch extends LitElement {
 
     .shell[data-nav='rail'] .nav-items {
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
     }
 
     .shell[data-nav='rail'] .nav-button {
       flex-direction: column;
       gap: 4px;
-      width: 68px;
-      height: 64px;
-      min-height: 64px;
+      width: 64px;
+      height: 60px;
+      min-height: 60px;
       padding: 8px;
-      border-radius: 18px;
-      font-size: 11px;
+      border-radius: var(--ht-radius);
+      font-size: 10.5px;
     }
 
     .shell[data-nav='rail'] .nav-label {
@@ -283,9 +324,10 @@ export class HaTouch extends LitElement {
       max-height: calc(100vh - 2rem);
       padding: 20px 22px 22px;
       border: 1px solid var(--ht-line);
-      border-radius: 26px;
+      border-radius: var(--ht-radius-lg);
       background: var(--ht-card);
       color: var(--ht-ink);
+      box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
       overflow: auto;
     }
 
@@ -311,12 +353,17 @@ export class HaTouch extends LitElement {
       min-width: 44px;
       padding: 0 18px;
       border: 1px solid var(--ht-line);
-      border-radius: 14px;
+      border-radius: calc(var(--ht-radius) - 4px);
       background: var(--ht-bg);
       color: var(--ht-ink);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .modal-close:hover {
+      background: var(--ht-active-bg);
     }
 
     .modal-body {
@@ -497,6 +544,7 @@ export class HaTouch extends LitElement {
                           modal,
                           html`
                             <ha-touch-card-slot
+                              class="slot"
                               .config=${modal.card}
                               .configPath=${'modal.card'}
                               .hass=${this.hass}
