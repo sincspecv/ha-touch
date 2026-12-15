@@ -84,8 +84,8 @@ modal.card: Expected a card object with a nonblank type.
 - When `modal` is configured, its action appears as a trailing nav control (sliders
   icon, labelled with `modal.title`) and opens the dialog; it is not a page and has no
   `aria-pressed` state. In tabs mode it stays visible outside the horizontally scrolling
-  page-tab group and collapses to its icon on narrow widths while keeping its
-  accessible name.
+  page-tab group and collapses to its icon at card widths up to 34rem while keeping
+  its accessible name.
 - The brand is the shell `title` initials; the active page title is the page `h1`.
   The page section carries `data-page-id` and is labelled by that heading.
 

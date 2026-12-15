@@ -7,6 +7,21 @@ import { parseConfig, type HaTouchConfig, type HaTouchPage } from './config';
 
 const DEFAULT_TITLE = 'HA Touch';
 const RAIL_MIN_WIDTH = 960;
+const MODAL_ICON = html`<svg
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h11M19 18h1" />
+  <circle cx="13" cy="6" r="2" />
+  <circle cx="9" cy="12" r="2" />
+  <circle cx="17" cy="18" r="2" />
+</svg>`;
 
 type NavMode = 'rail' | 'tabs';
 
@@ -152,14 +167,6 @@ export class HaTouch extends LitElement {
       flex: none;
     }
 
-    .nav-button.nav-action {
-      flex: none;
-      min-height: 54px;
-      border-color: var(--ht-line);
-      border-radius: var(--ht-radius);
-      background: var(--ht-card);
-    }
-
     .nav-button {
       display: inline-flex;
       align-items: center;
@@ -190,14 +197,35 @@ export class HaTouch extends LitElement {
       color: var(--ht-accent-ink);
     }
 
+    .nav-button.nav-action {
+      flex: 0 1 auto;
+      min-width: 44px;
+      max-width: 12rem;
+      min-height: 54px;
+      border-color: var(--ht-line);
+      border-radius: var(--ht-radius);
+      background: var(--ht-card);
+    }
+
+    .nav-action .nav-icon {
+      color: var(--ht-accent);
+    }
+
+    .nav-action .nav-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .nav-button:focus-visible,
     .modal-close:focus-visible {
       outline: 2px solid var(--ht-accent);
       outline-offset: 2px;
     }
 
-    .nav-action .nav-icon {
-      color: var(--ht-accent);
+    .nav-items .nav-button:focus-visible {
+      outline-offset: -2px;
     }
 
     .nav-icon {
@@ -221,12 +249,6 @@ export class HaTouch extends LitElement {
       gap: 12px;
       min-width: 0;
       padding: 20px 24px 24px;
-    }
-
-    .page-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
     }
 
     h1 {
@@ -325,23 +347,62 @@ export class HaTouch extends LitElement {
       text-align: center;
     }
 
-    .shell[data-nav='rail'] .nav-action {
+    .shell[data-nav='rail'] .nav-button.nav-action {
+      position: relative;
+      flex: none;
       width: 64px;
-      height: auto;
+      height: 60px;
       min-height: 60px;
+      margin-top: auto;
+      padding: 6px 4px;
+      gap: 2px;
       border-color: transparent;
       border-radius: var(--ht-radius);
       background: transparent;
     }
 
+    .shell[data-nav='rail'] .nav-button.nav-action::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 8px;
+      right: 8px;
+      height: 1px;
+      background: var(--ht-line);
+      pointer-events: none;
+    }
+
+    .shell[data-nav='rail'] .nav-button.nav-action:hover {
+      background: color-mix(in srgb, var(--ht-accent) 14%, transparent);
+    }
+
     .shell[data-nav='rail'] .nav-action .nav-label {
-      font-size: 10px;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      font-size: 10.5px;
       line-height: 1.05;
+      white-space: normal;
     }
 
     @container (max-width: 34rem) {
+      .shell[data-nav='tabs'] .brand {
+        display: none;
+      }
+
+      .shell[data-nav='tabs'] .nav {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
       .shell[data-nav='tabs'] .nav-label {
         white-space: nowrap;
+      }
+
+      .shell[data-nav='tabs'] .nav-button.nav-action {
+        flex: none;
+        min-width: 50px;
       }
 
       .shell[data-nav='tabs'] .nav-action .nav-label {
@@ -518,11 +579,10 @@ export class HaTouch extends LitElement {
                       class="nav-button nav-action"
                       aria-haspopup="dialog"
                       aria-label=${modal.title}
-                      title=${modal.title}
                       @click=${this.openModal}
                     >
                       <span class="nav-icon" aria-hidden="true"
-                        >${modalIcon()}</span
+                        >${MODAL_ICON}</span
                       >
                       <span class="nav-label">${modal.title}</span>
                     </button>
@@ -535,9 +595,7 @@ export class HaTouch extends LitElement {
               aria-labelledby="ha-touch-page-title"
               data-page-id=${page.id}
             >
-              <header class="page-header">
-                <h1 id="ha-touch-page-title">${page.title}</h1>
-              </header>
+              <h1 id="ha-touch-page-title">${page.title}</h1>
               <div class="grid">
                 ${keyed(
                   page,
@@ -698,24 +756,6 @@ function spanFor(page: HaTouchPage, index: number): number {
   }
   const lastOdd = page.cards.length % 2 === 1 && index === page.cards.length - 1;
   return lastOdd ? 12 : 6;
-}
-
-function modalIcon(): TemplateResult {
-  return html`<svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.8"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h11M19 18h1" />
-    <circle cx="13" cy="6" r="2" />
-    <circle cx="9" cy="12" r="2" />
-    <circle cx="17" cy="18" r="2" />
-  </svg>`;
 }
 
 function iconSvg(icon: NonNullable<HaTouchPage['icon']>): TemplateResult {
