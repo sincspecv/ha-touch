@@ -877,6 +877,55 @@ test.describe('shell presentation', () => {
     );
   });
 
+  test('icon-only modal action keeps sufficient contrast in light appearance', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mount(
+      page,
+      shellWith(
+        [tile('Demo tile')],
+        { title: 'Quick controls', card: tile('Modal tile') },
+        { appearance: 'light' },
+      ),
+    );
+
+    const action = shellRoot(page).locator('button.nav-action');
+    await expect(action.locator('.nav-label')).toBeHidden();
+    const ratio = await action.evaluate((element) => {
+      const icon = element.querySelector('.nav-icon');
+      if (!icon) throw new Error('missing action icon');
+      const parse = (value: string): [number, number, number] => {
+        const srgb = value.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+        if (srgb) {
+          return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255];
+        }
+        const rgb = value.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
+        if (rgb) {
+          return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        }
+        throw new Error(`Unexpected color: ${value}`);
+      };
+      const luminance = (value: string): number => {
+        const [r, g, b] = parse(value).map((channel) => {
+          const normalized = channel / 255;
+          return normalized <= 0.03928
+            ? normalized / 12.92
+            : ((normalized + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+      };
+      const foreground = luminance(getComputedStyle(icon).color);
+      const background = luminance(getComputedStyle(element).backgroundColor);
+      return (
+        (Math.max(foreground, background) + 0.05) /
+        (Math.min(foreground, background) + 0.05)
+      );
+    });
+    expect(ratio).toBeGreaterThanOrEqual(3);
+  });
+
   test('spans control the wide grid and collapse on narrow widths', async ({ page }) => {
     await open(page);
     await page.setViewportSize({ width: 1280, height: 800 });
