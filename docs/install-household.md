@@ -116,13 +116,13 @@ Storage-mode dashboards are written through Home Assistant's own API; never edit
 
 | Check | Expected |
 | --- | --- |
-| Shell renders | `HA Touch` heading, page buttons `Overview` / `Details`, `Open Demo controls` |
+| Shell renders | `HA Touch` heading, page buttons `Overview` / `Details`, nav item `Demo controls` |
 | Chrome intact | Home Assistant sidebar and toolbar still visible; no fullscreen/kiosk |
 | Composition | Demo tile, Community button, Horizontal tile, Vertical tile one, Vertical tile two |
 | Live state, native → others | Tap `Demo tile` → On; Community button and both nested tiles read On |
 | Live state, community → native | Tap `Community button` → Off; all native tiles read Off |
 | No recreation | Cards keep their scroll/focus state across state updates; no flicker |
-| Modal | `Open Demo controls` shows a dialog, focus starts on Close, background is inert |
+| Modal | Nav item `Demo controls` shows a dialog, focus starts on Close, background is inert |
 | Modal state | Tap `Modal tile`; Overview cards behind it reflect the change |
 | Escape | Closes the modal and returns focus to the trigger |
 | Navigation | Details → Overview works; the browser URL does not change between pages |

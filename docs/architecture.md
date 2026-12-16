@@ -79,8 +79,10 @@ page ids. Active page index is local state; the active page id is exposed as
 modal slot.
 
 The shell header shows the active page title as the single `h1`; the shell `title` is
-the brand (rail monogram), not a second heading. Navigation is resolved from the card's
-own width: a rail at 960px and wider, tabs below, unless `navigation` forces one.
+the brand (rail monogram), not a second heading. The configured modal opens from a
+nav action labelled with the modal title, alongside the page buttons. Navigation is
+resolved from the card's own width: a rail at 960px and wider, tabs below, unless
+`navigation` forces one.
 `appearance` selects a palette (`dark` default, `light`, or `auto` following the system
 scheme) through CSS custom properties, so cards stay opaque and keep their own styles.
 
