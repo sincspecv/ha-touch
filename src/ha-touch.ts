@@ -55,6 +55,7 @@ export class HaTouch extends LitElement {
       --ht-muted: var(--ha-touch-muted, #a79f90);
       --ht-line: var(--ha-touch-line, #363128);
       --ht-accent: var(--ha-touch-accent, #e7b53f);
+      --ht-action-icon: var(--ht-accent);
       --ht-accent-ink: var(--ha-touch-accent-ink, #171411);
       --ht-active-bg: var(--ha-touch-active-bg, #2f2a22);
       --ht-active-ink: var(--ha-touch-active-ink, #f5efe4);
@@ -84,6 +85,7 @@ export class HaTouch extends LitElement {
       --ht-muted: var(--ha-touch-muted, #7c776c);
       --ht-line: var(--ha-touch-line, #e8e2d6);
       --ht-accent: var(--ha-touch-accent, #e9b93c);
+      --ht-action-icon: color-mix(in srgb, var(--ht-accent) 60%, var(--ht-ink));
       --ht-accent-ink: var(--ha-touch-accent-ink, #3a2c08);
       --ht-active-bg: var(--ha-touch-active-bg, #1b1a17);
       --ht-active-ink: var(--ha-touch-active-ink, #ffffff);
@@ -96,6 +98,7 @@ export class HaTouch extends LitElement {
       --ht-muted: var(--ha-touch-muted, #7c776c);
       --ht-line: var(--ha-touch-line, #e8e2d6);
       --ht-accent: var(--ha-touch-accent, #e9b93c);
+      --ht-action-icon: color-mix(in srgb, var(--ht-accent) 60%, var(--ht-ink));
       --ht-accent-ink: var(--ha-touch-accent-ink, #3a2c08);
       --ht-active-bg: var(--ha-touch-active-bg, #1b1a17);
       --ht-active-ink: var(--ha-touch-active-ink, #ffffff);
@@ -109,6 +112,7 @@ export class HaTouch extends LitElement {
         --ht-muted: var(--ha-touch-muted, #a79f90);
         --ht-line: var(--ha-touch-line, #363128);
         --ht-accent: var(--ha-touch-accent, #e7b53f);
+        --ht-action-icon: var(--ht-accent);
         --ht-accent-ink: var(--ha-touch-accent-ink, #171411);
         --ht-active-bg: var(--ha-touch-active-bg, #2f2a22);
         --ht-active-ink: var(--ha-touch-active-ink, #f5efe4);
@@ -214,7 +218,7 @@ export class HaTouch extends LitElement {
     }
 
     .nav-action .nav-icon {
-      color: var(--ht-accent);
+      color: var(--ht-action-icon);
     }
 
     .nav-action .nav-label {
