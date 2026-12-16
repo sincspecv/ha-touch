@@ -207,6 +207,12 @@ export class HaTouch extends LitElement {
       background: var(--ht-card);
     }
 
+    .nav-button.nav-action:hover {
+      border-color: color-mix(in srgb, var(--ht-accent) 38%, var(--ht-line));
+      background: color-mix(in srgb, var(--ht-accent) 14%, transparent);
+      color: var(--ht-ink);
+    }
+
     .nav-action .nav-icon {
       color: var(--ht-accent);
     }
@@ -226,6 +232,10 @@ export class HaTouch extends LitElement {
 
     .nav-items .nav-button:focus-visible {
       outline-offset: -2px;
+    }
+
+    .nav-button[aria-pressed='true']:focus-visible {
+      outline-color: var(--ht-accent-ink);
     }
 
     .nav-icon {
@@ -364,7 +374,7 @@ export class HaTouch extends LitElement {
     .shell[data-nav='rail'] .nav-button.nav-action::before {
       content: '';
       position: absolute;
-      top: -9px;
+      top: -5px;
       left: 8px;
       right: 8px;
       height: 1px;

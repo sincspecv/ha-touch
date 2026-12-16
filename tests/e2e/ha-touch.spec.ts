@@ -355,6 +355,14 @@ test.describe('layout and input', () => {
     }));
     expect(navItemsBox.scrollWidth).toBeLessThanOrEqual(navItemsBox.clientWidth);
 
+    const restingBackground = await navAction.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    await navAction.hover();
+    await expect
+      .poll(async () => navAction.evaluate((element) => getComputedStyle(element).backgroundColor))
+      .not.toBe(restingBackground);
+
     const narrow = await page.evaluate(() => {
       const root = document.querySelector('ha-touch')?.shadowRoot;
       return [...(root?.querySelectorAll('ha-touch-card-slot') ?? [])].map((element) => {
@@ -435,6 +443,13 @@ test.describe('layout and input', () => {
       'aria-pressed',
       'true',
     );
+    const focusRing = await page
+      .getByRole('button', { name: 'Details' })
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { color: style.outlineColor, background: style.backgroundColor };
+      });
+    expect(focusRing.color).not.toBe(focusRing.background);
 
     await page.getByRole('button', { name: 'Overview' }).focus();
     await page.keyboard.press('Enter');
