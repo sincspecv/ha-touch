@@ -443,12 +443,21 @@ test.describe('layout and input', () => {
       'aria-pressed',
       'true',
     );
-    const focusRing = await page
-      .getByRole('button', { name: 'Details' })
-      .evaluate((element) => {
-        const style = getComputedStyle(element);
-        return { color: style.outlineColor, background: style.backgroundColor };
-      });
+    const detailsButton = page.getByRole('button', { name: 'Details' });
+    await expect
+      .poll(async () => detailsButton.evaluate((element) => getComputedStyle(element).backgroundColor))
+      .not.toBe('rgba(0, 0, 0, 0)');
+    const focusRing = await detailsButton.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        color: style.outlineColor,
+        background: style.backgroundColor,
+        outlineStyle: style.outlineStyle,
+        focusVisible: element.matches(':focus-visible'),
+      };
+    });
+    expect(focusRing.focusVisible).toBe(true);
+    expect(focusRing.outlineStyle).not.toBe('none');
     expect(focusRing.color).not.toBe(focusRing.background);
 
     await page.getByRole('button', { name: 'Overview' }).focus();
